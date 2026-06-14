@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %} — Expenses{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h5 class="mb-0 fw-bold">Expenses</h5>
+  <a href="{{ url_for('add_expense') }}" class="btn btn-success btn-sm">
+    <i class="fas fa-plus me-1"></i>Add Expense
+  </a>
+</div>
+
+<!-- Filters -->
+<div class="card p-3 mb-4">
+  <form class="row g-2 align-items-end" method="GET">
+    <div class="col-md-3">
+      <label class="form-label fw-semibold small mb-1">Category</label>
+      <select name="category" class="form-select form-select-sm">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat }}" {{ 'selected' if cat == cat_filter }}>{{ cat }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label fw-semibold small mb-1">From</label>
+      <input type="date" name="from" value="{{ date_from }}" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label fw-semibold small mb-1">To</label>
+      <input type="date" name="to" value="{{ date_to }}" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-outline-success btn-sm w-100">
+        <i class="fas fa-filter me-1"></i>Filter
+      </button>
+    </div>
+    <div class="col-md-1">
+      <a href="{{ url_for('expenses') }}" class="btn btn-outline-secondary btn-sm w-100" title="Clear filters">
+        <i class="fas fa-times"></i>
+      </a>
+    </div>
+  </form>
+</div>
+
+<!-- Table -->
+<div class="card p-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-muted small">{{ expenses|length }} transaction{{ 's' if expenses|length != 1 }}</span>
+    <span class="fw-semibold">Total: ${{ "%.2f"|format(total) }}</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Date</th>
+          <th>Category</th>
+          <th>Description</th>
+          <th class="text-end">Amount</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in expenses %}
+        <tr>
+          <td class="text-muted">{{ e['date'] }}</td>
+          <td><span class="badge bg-success-subtle text-success-emphasis badge-cat">{{ e['category'] }}</span></td>
+          <td class="text-muted">{{ e['description'] or '—' }}</td>
+          <td class="text-end fw-semibold amount-cell">${{ "%.2f"|format(e['amount']) }}</td>
+          <td class="text-end" style="white-space:nowrap;">
+            <a href="{{ url_for('edit_expense', expense_id=e['id']) }}"
+               class="btn btn-sm btn-outline-secondary py-0 px-2 me-1">
+              <i class="fas fa-pen fa-xs"></i>
+            </a>
+            <form method="POST"
+                  action="{{ url_for('delete_expense', expense_id=e['id']) }}"
+                  class="d-inline"
+                  onsubmit="return confirm('Delete this expense?')">
+              <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">
+                <i class="fas fa-trash fa-xs"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="text-center text-muted py-4">
+            No expenses found.
+            {% if cat_filter or date_from or date_to %}
+              <a href="{{ url_for('expenses') }}">Clear filters</a>
+            {% else %}
+              <a href="{{ url_for('add_expense') }}">Add your first expense</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
